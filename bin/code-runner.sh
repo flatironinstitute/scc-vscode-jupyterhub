@@ -27,4 +27,4 @@ $hubdir/code tunnel --name="rusty" --accept-server-license-terms $VSCODE_ARGS &>
 port="${@#--port=}"
 python -m http.server $port --directory=$httpdir &
 
-wait %1
+wait %2
