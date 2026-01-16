@@ -14,10 +14,11 @@ logdir=$HOME/.vscodehub
 jobid=$(basename $VSCODEHUB_RUNTIME_DIR)
 logfile=$logdir/code-tunnel-$jobid.log
 mkdir -p $logdir
-ln -s $logfile $hubdir/code-tunnel.log
+# ln -s $logfile $hubdir/code-tunnel.log
 : > $logfile
 
 sed "s/HOSTNAME/$(hostname -s)/g" $rootdir/share/index.html > $hubdir/index.html
+sed -i "s|LOGFILE|$logfile|g" $hubdir/index.html
 
 cp $rootdir/bin/code $hubdir/code
 

@@ -116,10 +116,11 @@
             <a href="/hub/home">
                 <button id="backToHub">Back to Hub</button>
             </a>
-            <div id="console" contenteditable="false"></div>
+            <div id="console" contenteditable="false">Due to a temporary issue, to grant access to your VS Code server, log on to the cluster with SSH and follow the instructions in the log file located here: LOGFILE
+            </div>
         </div>
     </div>
-    <script>
+    <!-- <script>
         const consoleElement = document.getElementById('console');
         const file = 'code-tunnel.log';
         let lastText = '';
@@ -145,6 +146,6 @@
         setInterval(() => {
             streamTextFile(file);
         }, 1000); // Poll the file every 1 second
-    </script>
+    </script> -->
 </body>
 </html>
