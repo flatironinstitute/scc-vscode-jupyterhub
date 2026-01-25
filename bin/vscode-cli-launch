@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Usage: vscode-cli-launch [args]
+# "args" are passed to "code tunnel"
+# Using --name is recommended to identify the tunnel.
+
+bindir="$(dirname "$0")"
+tmpdir="$(mktemp -d -p /dev/shm)"
+cp "$bindir/code" "$tmpdir/"
+$tmpdir/code update || true
+$tmpdir/code tunnel --accept-server-license-terms "$@"
