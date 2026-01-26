@@ -1,0 +1,7 @@
+- title: VS Code Tunnel
+  description: Start VS Code tunnel
+  source: '/mnt/sw/fi/vscode-jupyterhub/repo/vscode-cli-launch'
+  args:
+    reuse: true
+  type: terminal
+  catalog: VS Code
