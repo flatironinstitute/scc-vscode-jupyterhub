@@ -102,6 +102,37 @@
             font-weight: 600;
             text-decoration: none;
         }
+        .routes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+            gap: 1rem;
+            max-width: 36rem;
+            margin-top: 0.9rem;
+        }
+        .route {
+            display: flex;
+            flex-direction: column;
+            padding: 0.9rem 1rem 1rem;
+            border: 1px solid #333;
+            border-radius: 6px;
+            background-color: #181818;
+        }
+        .route-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #e6e6e6;
+        }
+        .route-text {
+            margin: 0.1rem 0 0.6rem;
+            color: #9a9a9a;
+            font-size: 0.875rem;
+        }
+        .route .button {
+            /* Bottom of the card, so the two buttons line up when the captions wrap differently. */
+            margin-top: auto;
+            justify-content: center;
+        }
         .button svg {
             width: 1.1em;
             height: 1.1em;
@@ -142,8 +173,8 @@
             <p class="step-text">Follow the setup steps on the <a href="https://wiki.flatironinstitute.org/SCC/Software/VSCode#Remote_Connection" target="_blank">FI Wiki VS Code page</a> to set up the <code>~/.ssh/config</code> file on your laptop.</p>
         </li>
         <li>
-            <p class="step-title">Activate your SSH key</p>
-            <p class="step-text">Register or activate your public key on FIDO, if needed.</p>
+            <p class="step-title">Activate your SSH key <span class="note">(not needed on the FI VPN)</span></p>
+            <p class="step-text">Register or activate your public key on FIDO.</p>
             <a class="button secondary" href="https://fido.flatironinstitute.org/sshkey" target="_blank" title="Register or activate your SSH key on FIDO">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                 Activate SSH key
@@ -152,11 +183,22 @@
         <li>
             <p class="step-title">Open VS Code</p>
             <p class="step-text">Start a Remote-SSH connection to the node with a <code>vscode://</code> link.</p>
-            <a class="button open" href="{{ vscode_link }}">Open in VS Code</a>
+            <div class="routes">
+                <div class="route">
+                    <p class="route-title">External (default)</p>
+                    <p class="route-text">Connects through the gateway. Needs step&nbsp;2.</p>
+                    <a class="button open" href="{{ vscode_link }}">Open in VS Code</a>
+                </div>
+                <div class="route">
+                    <p class="route-title">On the FI VPN</p>
+                    <p class="route-text">Connects directly. Skip step&nbsp;2.</p>
+                    <a class="button secondary" href="{{ vpn_link }}" title="Connect to {{ node }} directly, without the gateway">Open on FI VPN</a>
+                </div>
+            </div>
         </li>
     </ol>
 
-    <p class="note">Or, in VS Code, run <b>Remote-SSH: Connect to Host…</b> and enter <code>{{ host }}</code>. Other SSH clients can connect to this host, too.</p>
+    <p class="note">Or, in VS Code, run <b>Remote-SSH: Connect to Host…</b> and enter <code>{{ host }}</code>, or <code>{{ node }}</code> on the FI VPN. Other SSH clients can connect to this host, too.</p>
 </main>
 </body>
 </html>

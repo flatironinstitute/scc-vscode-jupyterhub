@@ -54,6 +54,8 @@ def template_params(*, welcome_file: Path) -> dict:
         "node": node,
         "host": host,
         "vscode_link": vscode_link(host, welcome_file),
+        # On the FI VPN, users' ssh config connects to short names directly, without the gateway.
+        "vpn_link": vscode_link(node, welcome_file),
         # noslurm strips SLURM_JOB_ID; the hub names the runtime dir after it.
         "job_id": VSCODEHUB_RUNTIME_DIR.name,
         "job_end": job_end_time(),
