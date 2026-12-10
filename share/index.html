@@ -3,148 +3,160 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VS Code Server Console</title>
+    <title>VS Code on {{ node }}</title>
     <style>
+        :root {
+            color-scheme: dark;
+            /* On the root, so rcap/rex measure the page font (the step circles use them). */
+            font: 16px/1.5 system-ui, sans-serif;
+        }
         body {
             background-color: #121212;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            color: #cecece;
             margin: 0;
         }
-        #content {
-            width: 80%;
-            height: 80%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        main {
+            max-width: 46rem;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
         }
-        h1, h2 {
-            color: #cecece;
-            font-family: monospace;
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+        }
+        h1 {
+            font-size: 1.5rem;
             margin: 0;
         }
         h2 {
-            margin-top: 10px;
-        }
-        #instructions {
-            color: #cecece;
-            font-family: monospace;
-            text-align: left;
-            margin-top: 10px;
-            padding-bottom: 50px;
-            width: 50%;
-        }
-        #backToHub:hover {
-            background-color: rgba(206, 206, 206, 0.8);
-        }
-        #console {
-            background-color: #121212;
-            color: #cecece;
-            font-family: monospace;
-            font-size: 14px;
-            height: 100%;
-            border: 2px solid #cecece;
-            overflow-y: scroll;
-            white-space: pre-wrap;
-            padding: 10px;
-            word-wrap: break-word;
+            font-size: 1.1rem;
+            margin: 2rem 0 1rem;
         }
         a {
-            color: #579ACA;
+            color: #579aca;
+        }
+        code {
+            font-family: ui-monospace, monospace;
+            font-size: 0.9em;
+        }
+        .subtitle {
+            margin: 0.25rem 0 0;
+            color: #9a9a9a;
+        }
+        .steps {
+            list-style: none;
+            counter-reset: step;
+            margin: 0;
+            padding: 0;
+        }
+        .steps > li {
+            counter-increment: step;
+            margin: 0 0 1.5rem;
+            padding-left: 2.25rem;
+        }
+        .step-title::before {
+            content: counter(step);
+            /* Inline in the title line, hung into the list item's left padding. */
+            display: inline-block;
+            margin: 0 0.75rem 0 -2.25rem;
+            /* Center on the title's x-height, then raise by a quarter of its cap-height minus
+               x-height: halfway between the capitals and the lowercase, in whatever font is used. */
+            vertical-align: middle;
+            position: relative;
+            top: calc((1rex - 1rcap) / 4);
+            box-sizing: border-box;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 1px solid #555;
+            border-radius: 50%;
+            align-content: center;
+            text-align: center;
+            color: #cecece;
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            /* Center the digit's ink, not its line box, whatever the font's metrics. */
+            text-box: trim-both cap alphabetic;
+        }
+        .step-title {
+            margin: 0;
+            font-weight: 600;
+            color: #e6e6e6;
+        }
+        .step-title .note {
+            font-weight: normal;
+        }
+        .step-text {
+            margin: 0.15rem 0 0;
+        }
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+            padding: 0.7rem 1.4rem;
+            border: 1px solid #0e639c;
+            border-radius: 4px;
+            font-weight: 600;
             text-decoration: none;
         }
-        a:hover {
-            text-decoration: underline;
+        .button svg {
+            width: 1.1em;
+            height: 1.1em;
         }
-        ::-webkit-scrollbar {
-            width: 12px;
+        .open {
+            background-color: #0e639c;
+            color: #fff;
         }
-        ::-webkit-scrollbar-track {
-            background: #121212;
+        .open:hover {
+            background-color: #1177bb;
+            border-color: #1177bb;
         }
-        ::-webkit-scrollbar-thumb {
-            background-color: #cecece;
-            border-radius: 6px;
+        .secondary {
+            border-color: #579aca;
+            color: #579aca;
         }
-        #console-wrapper {
-            position: relative;
-            width: 80%;
-            height: 100%;
-            display: inline-block;
+        .secondary:hover {
+            background-color: rgba(87, 154, 202, 0.12);
         }
-        #console-title {
-            color: #cecece;
-            font-family: monospace;
-            position: absolute;
-            top: -20px;
-            left: 0;
-        }
-        #backToHub {
-            position: absolute;
-            top: -25px;
-            right: 0;
-            background-color: #cecece;
-            color: #121212;
-            font-family: monospace;
-            font-size: 14px;
-            border: none;
-            padding: 5px 10px;
-            cursor: pointer;
+        .note {
+            color: #9a9a9a;
+            font-size: 0.9rem;
         }
     </style>
 </head>
 <body>
-    <div id="content">
-        <h1>FI VS Code Server</h1>
-        <h2>Instructions</h2>
-        <div id="instructions">
-            <ol>
-                <li>Follow the instructions in the console below to grant access to your server.<br></li>
-                <li>Connect to your server in one of two ways:<br></li>
-                <ul>
-                    <li>Option A (recommended): open your local VS Code client on your personal computer and connect to the running server (F1 -> "Remote-Tunnels: Connect to Tunnel..."; needs the "Remote - Tunnels" extension)<br></li>
-                    <li>Option B: follow the instructions in the console and open the VS Code client in your browser<br></li>
-                </ul>
-            </ol>
-            More details on these options are given on the <a href="https://wiki.flatironinstitute.org/SCC/Software/VSCode" target="_blank">FI Wiki VS Code page</a>.</br></br>
-            Note that the VS Code CLI is launched with "--accept-server-license-terms". By using the software, you agree to the <a href="https://aka.ms/vscode-server-license">Visual Studio Code Server License Terms</a> and the <a href="https://privacy.microsoft.com/en-US/privacystatement">Microsoft Privacy Statement</a>.
-        </div>
-        <div id="console-wrapper">
-            <div id="console-title">{{ hostname }}</div>
-            <a href="/hub/home">
-                <button id="backToHub">Back to Hub</button>
+<main>
+    <header>
+        <h1>Job running on {{ node }}</h1>
+        <a href="/hub/home">Back to Hub</a>
+    </header>
+    <p class="subtitle">Slurm job {{ job_id }}{% if job_end %}, running until {{ job_end }}{% end %}.</p>
+
+    <h2>Connect with VS Code</h2>
+    <ol class="steps">
+        <li>
+            <p class="step-title">Set up SSH <span class="note">(first time only)</span></p>
+            <p class="step-text">Follow the setup steps on the <a href="https://wiki.flatironinstitute.org/SCC/Software/VSCode" target="_blank">FI Wiki VS Code page</a> to set up the <code>~/.ssh/config</code> file on your laptop.</p>
+        </li>
+        <li>
+            <p class="step-title">Activate your SSH key</p>
+            <p class="step-text">Register or activate your public key on FIDO, if needed.</p>
+            <a class="button secondary" href="https://fido.flatironinstitute.org/sshkey" target="_blank" title="Register or activate your SSH key on FIDO">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                Activate SSH key
             </a>
-            <div id="console" contenteditable="false"></div>
-        </div>
-    </div>
-    <script>
-        const consoleElement = document.getElementById('console');
-        const file = 'code-tunnel.log';
-        let lastText = '';
-        
-        function linkify(text) {
-            const urlRegex = /(https?:\/\/[^\s\(\)]+)/g;
-            return text.replace(urlRegex, url => `<a href="${url}" target="_blank">${url}</a>`);
-        }
-        
-        async function streamTextFile(file) {
-            const response = await fetch(file, {cache: 'no-store'});
-            if (response.ok) {
-                const newText = await response.text();
-                if (newText !== lastText) {
-                    lastText = newText;
-                    consoleElement.innerHTML = linkify(newText);
-                    consoleElement.scrollTop = consoleElement.scrollHeight;
-                }
-            }
-        }
-        
-        streamTextFile(file);
-        setInterval(() => {
-            streamTextFile(file);
-        }, 1000); // Poll the file every 1 second
-    </script>
+        </li>
+        <li>
+            <p class="step-title">Open VS Code</p>
+            <p class="step-text">Start a Remote-SSH connection to the node with a <code>vscode://</code> link.</p>
+            <a class="button open" href="{{ vscode_link }}">Open in VS Code</a>
+        </li>
+    </ol>
+
+    <p class="note">Or, in VS Code, run <b>Remote-SSH: Connect to Host…</b> and enter <code>{{ host }}</code>. Other SSH clients can connect to this host, too.</p>
+</main>
 </body>
 </html>
