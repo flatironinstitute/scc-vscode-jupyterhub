@@ -22,8 +22,6 @@ from tornado.web import Application, RedirectHandler, StaticFileHandler, authent
 ROOTDIR = Path(__file__).resolve().parents[1]
 HTML_TEMPLATE_FILE = ROOTDIR / "share" / "index.html"
 WELCOME_FILE = ROOTDIR / "share" / "welcome.md"
-# Users' ssh config (from the wiki) matches nodes in this domain
-SSH_DOMAIN = "flatironinstitute.org"
 VSCODEHUB_RUNTIME_DIR = Path(os.environ["VSCODEHUB_RUNTIME_DIR"])
 
 
@@ -48,12 +46,12 @@ def job_end_time() -> str | None:
 
 
 def template_params(*, welcome_file: Path) -> dict:
+    # Short name: users' ssh config (from the wiki) matches worker* and pcn-* and picks the route.
+    # Popeye's nodes have no DNS outside popeye.
     node = socket.gethostname().split(".")[0]
-    host = f"{node}.{SSH_DOMAIN}"
     return {
         "node": node,
-        "host": host,
-        "vscode_link": vscode_link(host, welcome_file),
+        "vscode_link": vscode_link(node, welcome_file),
         # noslurm strips SLURM_JOB_ID; the hub names the runtime dir after it.
         "job_id": VSCODEHUB_RUNTIME_DIR.name,
         "job_end": job_end_time(),

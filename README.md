@@ -24,7 +24,7 @@ This script expects the following environment variables to be set:
 - `VSCODEHUB_CLI_ARGS`: if set to anything, serve the Remote - SSH page; otherwise run Remote Tunnel mode.
 - For Remote Tunnel mode: `HOME`, for the logs, and `VSCODEHUB_CLUSTER`, used to name the tunnel.
 
-For the Remote - SSH page, compute nodes must accept SSH from users' machines, typically through a jump host, and only while the user has a job there (`pam_slurm_adopt`). The node domain (`SSH_DOMAIN` in `bin/serve.py`) and the FIDO and wiki links in `share/index.html` are specific to FI; the SSH client setup is documented on the FI wiki.
+For the Remote - SSH page, compute nodes must accept SSH from users' machines, typically through a jump host, and only while the user has a job there (`pam_slurm_adopt`). The link uses the node's short hostname; users' SSH config, documented on the FI wiki, matches those names and routes the connection through the gateway or directly. The FIDO and wiki links in `share/index.html` are specific to FI.
 
 For Remote Tunnel mode, the `code` VS Code Standalone CLI must be downloaded and made available to `bin/vscode-cli-launch`, in the location `bin/code` by default. For example: `curl -L 'https://code.visualstudio.com/sha/download?build=stable&os=cli-alpine-x64' | tar -xz`. See the VS Code [download](https://code.visualstudio.com/download) page for other options.
 
