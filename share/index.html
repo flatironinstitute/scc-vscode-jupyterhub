@@ -102,37 +102,6 @@
             font-weight: 600;
             text-decoration: none;
         }
-        .routes {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-            gap: 1rem;
-            max-width: 36rem;
-            margin-top: 0.9rem;
-        }
-        .route {
-            display: flex;
-            flex-direction: column;
-            padding: 0.9rem 1rem 1rem;
-            border: 1px solid #333;
-            border-radius: 6px;
-            background-color: #181818;
-        }
-        .route-title {
-            margin: 0;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #e6e6e6;
-        }
-        .route-text {
-            margin: 0.1rem 0 0.6rem;
-            color: #9a9a9a;
-            font-size: 0.875rem;
-        }
-        .route .button {
-            /* Bottom of the card, so the two buttons line up when the captions wrap differently. */
-            margin-top: auto;
-            justify-content: center;
-        }
         .button svg {
             width: 1.1em;
             height: 1.1em;
@@ -183,22 +152,11 @@
         <li>
             <p class="step-title">Open VS Code</p>
             <p class="step-text">Start a Remote-SSH connection to the node with a <code>vscode://</code> link.</p>
-            <div class="routes">
-                <div class="route">
-                    <p class="route-title">External (default)</p>
-                    <p class="route-text">Connects through the gateway. Needs step&nbsp;2.</p>
-                    <a class="button open" href="{{ vscode_link }}">Open in VS Code</a>
-                </div>
-                <div class="route">
-                    <p class="route-title">On the FI VPN</p>
-                    <p class="route-text">Connects directly. Skip step&nbsp;2.</p>
-                    <a class="button secondary" href="{{ vpn_link }}" title="Connect to {{ node }} directly, without the gateway">Open on FI VPN</a>
-                </div>
-            </div>
+            <a class="button open" href="{{ vscode_link }}">Open in VS Code</a>
         </li>
     </ol>
 
-    <p class="note">Or, in VS Code, run <b>Remote-SSH: Connect to Host…</b> and enter <code>{{ host }}</code>, or <code>{{ node }}</code> on the FI VPN. Other SSH clients can connect to this host, too.</p>
+    <p class="note">Or, in VS Code, run <b>Remote-SSH: Connect to Host…</b> and enter <code>{{ host }}</code>. Other SSH clients can connect to this host, too.</p>
 </main>
 </body>
 </html>
