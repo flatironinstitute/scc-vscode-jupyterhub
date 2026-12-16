@@ -28,6 +28,21 @@
         h2 {
             margin-top: 10px;
         }
+        #deprecation {
+            width: 50%;
+            margin-top: 15px;
+            padding: 10px 14px;
+            border: 1px solid #9e6a03;
+            border-left-width: 4px;
+            border-radius: 4px;
+            background-color: rgba(187, 128, 9, 0.12);
+            color: #cecece;
+            font-family: monospace;
+            line-height: 1.4;
+        }
+        #deprecation strong:first-child {
+            color: #e3b341;
+        }
         #instructions {
             color: #cecece;
             font-family: monospace;
@@ -98,6 +113,13 @@
 <body>
     <div id="content">
         <h1>FI VS Code Server</h1>
+        <div id="deprecation" role="note">
+            <strong>Deprecated:</strong> VS Code Remote-Tunnel access to the clusters will soon be removed
+            and replaced with Remote-SSH access using SSH keys. To switch to the new system now,
+            stop this server on the <a href="/hub/home">JupyterHub home page</a> and start a new one with the
+            <strong>VS&nbsp;Code&nbsp;(SSH)</strong> environment. Setup instructions are on the
+            <a href="https://wiki.flatironinstitute.org/SCC/Software/VSCode#Remote_Connection" target="_blank">FI Wiki VS Code page</a>.
+        </div>
         <h2>Instructions</h2>
         <div id="instructions">
             <ol>
