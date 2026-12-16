@@ -12,7 +12,7 @@ The link opens a copy of `share/welcome.md` in `VSCODEHUB_RUNTIME_DIR`. This sta
 
 ### Remote Tunnel mode
 
-If `VSCODEHUB_OPT=tunnel`, `bin/serve.py` hands off to `bin/serve_tunnel.py`. That starts the VS Code CLI's tunnel and serves a page with the CLI's output (`share/tunnel.html`), which users follow to authenticate via GitHub or Microsoft. Logs go to users' `$HOME/.vscodehub` directory. The JupyterLab launcher in `jp_app_launcher_config.yaml` also starts a tunnel, through `bin/vscode-cli-launch`.
+If `VSCODEHUB_OPT=tunnel`, `bin/serve.py` hands off to `bin/serve_tunnel.py`. That starts the VS Code CLI's tunnel and serves a page with the CLI's output (`share/tunnel.html`), which users follow to authenticate via GitHub or Microsoft. Logs go to users' `$HOME/.vscodehub` directory. The tunnel is started through `bin/vscode-cli-launch`.
 
 ## Setup
 JupyterHub must be set up with an option to launch the `bin/serve.py` script. At FI, this is done with a semi-custom modification of the JupyterHub `config.py`, providing a drop-down to users. The details will probably vary from site to site.

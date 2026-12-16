@@ -1,6 +1,6 @@
-- title: VS Code Tunnel
-  description: Start VS Code tunnel
-  source: '/mnt/sw/fi/vscode-jupyterhub/repo/bin/vscode-cli-launch'
+- title: Connect VS Code
+  description: Show how to connect VS Code to this node over SSH
+  source: '/mnt/sw/fi/vscode-jupyterhub/repo/bin/vscode-ssh-info'
   args:
     reuse: true
   type: terminal

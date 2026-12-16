@@ -3,16 +3,22 @@
 # Usage: vscode-ssh-info
 # Prints how to connect VS Code to this node over SSH. The JupyterLab launcher runs it.
 
+# TODO: provide a vscode:// magic link. We need to stage the welcome.md file or similar
+# to /dev/shm, though, otherwise the link tries to open a workspace.
+
 node="$(hostname -s)"
 
 cat <<EOF
 
 While this job runs, VS Code can connect to this node over SSH.
 
+  Activate your SSH key on FIDO (not needed on the FI VPN)
+      https://fido.flatironinstitute.org/sshkey
+
   In VS Code, run "Remote-SSH: Connect to Host..." and enter:
       $node
 
-  From a terminal:
+  Or, from a terminal:
       ssh $node
 
 First-time setup (SSH key and config): https://wiki.flatironinstitute.org/SCC/Software/VSCode
