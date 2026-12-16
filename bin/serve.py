@@ -114,9 +114,8 @@ def main(*, port: int):
 
 
 if __name__ == "__main__":
-    # Only the hub's "VS Code Server (debug)" option sets VSCODEHUB_CLI_ARGS; without it, serve
-    # the tunnel page.
-    if not os.getenv("VSCODEHUB_CLI_ARGS"):
+    # The hub's deprecated tunnel option sets VSCODEHUB_OPT=tunnel.
+    if os.getenv("VSCODEHUB_OPT") == "tunnel":
         runpy.run_path(
             str(Path(__file__).with_name("serve_tunnel.py")), run_name="__main__"
         )

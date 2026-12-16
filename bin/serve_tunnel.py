@@ -1,7 +1,7 @@
 """
 Serve the VS Code CLI (Remote Tunnels) as a JupyterHub service.
 
-bin/serve.py runs this when VSCODEHUB_CLI_ARGS is unset.
+bin/serve.py runs this when VSCODEHUB_OPT=tunnel.
 """
 
 # Set up logging to $HOME/.vscodehub/code-tunnel-JOBID.log
