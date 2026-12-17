@@ -3,6 +3,7 @@ Serve a JupyterHub page with a link that opens VS Code on this node over Remote-
 """
 
 import argparse
+import ipaddress
 import os
 import runpy
 import shutil
@@ -17,18 +18,53 @@ from jupyterhub.utils import url_path_join
 from tornado.httpserver import HTTPServer
 from tornado.ioloop import IOLoop
 from tornado.template import Template
-from tornado.web import Application, RedirectHandler, StaticFileHandler, authenticated
+from tornado.web import (
+    Application,
+    HTTPError,
+    RedirectHandler,
+    RequestHandler,
+    authenticated,
+)
 
 ROOTDIR = Path(__file__).resolve().parents[1]
 HTML_TEMPLATE_FILE = ROOTDIR / "share" / "index.html"
 WELCOME_FILE = ROOTDIR / "share" / "welcome.md"
+# Browsers on the FI network (wired, FI wifi, VPN) reach the hub from these addresses.
+INTERNAL_NETWORK = ipaddress.ip_network("10.0.0.0/8")
 VSCODEHUB_RUNTIME_DIR = Path(os.environ["VSCODEHUB_RUNTIME_DIR"])
 
 
-class HubOAuthenticatedStaticFileHandler(HubOAuthenticated, StaticFileHandler):
+def is_internal(remote_ip: str) -> bool:
+    try:
+        return ipaddress.ip_address(remote_ip) in INTERNAL_NETWORK
+    except ValueError:
+        return False
+
+
+class PageHandler(HubOAuthenticated, RequestHandler):
+    def initialize(self, *, template: Template, params: dict):
+        self.template = template
+        self.params = params
+
     @authenticated
-    def prepare(self, *args, **kwargs):
-        return super().prepare(*args, **kwargs)
+    def get(self, path: str):
+        if path:
+            raise HTTPError(404)
+        # ?network=internal|external forces a page. ?network=check, from the setup box's "I'm
+        # connected" button, detects as usual and says so if the address is still external.
+        requested = self.get_argument("network", "")
+        detected_internal = is_internal(self.request.remote_ip)
+        internal = requested == "internal" or (
+            requested != "external" and detected_internal
+        )
+        self.finish(
+            self.template.generate(
+                internal=internal,
+                detected_internal=detected_internal,
+                recheck_failed=requested == "check" and not internal,
+                **self.params,
+            )
+        )
 
 
 def vscode_link(host: str, path: Path) -> str:
@@ -58,20 +94,16 @@ def template_params(*, welcome_file: Path) -> dict:
     }
 
 
-def stage_resources(*, outdir: Path):
-    outdir.mkdir(parents=True, exist_ok=True)
-
+def stage_welcome_file(*, outdir: Path) -> Path:
     # Link a copy outside the git checkout: in a window with no folder, VS Code's git
     # extension opens the repository around any open file.
+    outdir.mkdir(parents=True, exist_ok=True)
     welcome_file = outdir / WELCOME_FILE.name
     shutil.copyfile(WELCOME_FILE, welcome_file)
-
-    template = Template(HTML_TEMPLATE_FILE.read_text())
-    html_content = template.generate(**template_params(welcome_file=welcome_file))
-    (outdir / HTML_TEMPLATE_FILE.name).write_bytes(html_content)
+    return welcome_file
 
 
-def serve_webpage(*, servedir: Path, port: int, default_filename: str):
+def make_app(*, welcome_file: Path) -> Application:
     prefix = os.environ["JUPYTERHUB_SERVICE_PREFIX"].rstrip("/")
     oauth_callback_url = os.getenv(
         "JUPYTERHUB_OAUTH_CALLBACK_URL",
@@ -80,37 +112,32 @@ def serve_webpage(*, servedir: Path, port: int, default_filename: str):
             "oauth_callback",
         ),
     )
-    app = Application(
+    return Application(
         [
             (oauth_callback_url, HubOAuthCallbackHandler),
             (prefix, RedirectHandler, {"url": prefix + "/"}),
             (
                 url_path_join(prefix, r"(.*)"),
-                HubOAuthenticatedStaticFileHandler,
+                PageHandler,
                 {
-                    "path": str(servedir),
-                    "default_filename": default_filename,
+                    "template": Template(HTML_TEMPLATE_FILE.read_text()),
+                    "params": template_params(welcome_file=welcome_file),
                 },
             ),
         ],
         cookie_secret=os.urandom(32),
     )
 
-    http_server = HTTPServer(app)
-    url = urlparse(os.environ["JUPYTERHUB_SERVICE_URL"])
 
+def main(*, port: int):
+    app = make_app(welcome_file=stage_welcome_file(outdir=VSCODEHUB_RUNTIME_DIR))
+
+    # xheaders: the hub's proxy passes the browser's address in X-Real-Ip / X-Forwarded-For.
+    http_server = HTTPServer(app, xheaders=True)
+    url = urlparse(os.environ["JUPYTERHUB_SERVICE_URL"])
     http_server.listen(port, url.hostname)
 
     IOLoop.current().start()
-
-
-def main(*, port: int):
-    stage_resources(outdir=VSCODEHUB_RUNTIME_DIR)
-    serve_webpage(
-        servedir=VSCODEHUB_RUNTIME_DIR,
-        default_filename=HTML_TEMPLATE_FILE.name,
-        port=port,
-    )
 
 
 if __name__ == "__main__":

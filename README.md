@@ -4,7 +4,9 @@ A thin web app for JupyterHub admins to add a VS Code option that connects to th
 
 ## Overview
 
-The JupyterHub job holds a Slurm allocation and runs a Tornado server that does OAuth against JupyterHub and serves a static page (`share/index.html`). The page has a `vscode://` link that opens VS Code connected to the job's node over SSH.
+The JupyterHub job holds a Slurm allocation and runs a Tornado server that does OAuth against JupyterHub and serves one page (`share/index.html`). The page has a `vscode://` link that opens VS Code connected to the job's node over SSH.
+
+The page comes in two versions, chosen from the browser's address: users inside the site network (`INTERNAL_NETWORK` in `bin/serve.py`) connect to the node directly, and everyone else first activates an SSH key for the gateway. `?network=internal` or `?network=external` shows the other version. Each version links to its own setup guide on the FI wiki.
 
 The link opens a copy of `share/welcome.md` in `VSCODEHUB_RUNTIME_DIR`. This starts VS Code with no workspace open. This prevents filesystem crawls by choosing a directory such as the user's home dir as a workspace. `vscode://` links always appear to open a workspace unless a specific file is given, so this is our workaround.
 
@@ -24,7 +26,7 @@ This script expects the following environment variables to be set:
 - `VSCODEHUB_OPT`: `tunnel` runs Remote Tunnel mode; anything else, or unset, serves the Remote - SSH page.
 - For Remote Tunnel mode: `HOME`, for the logs, and `VSCODEHUB_CLUSTER`, used to name the tunnel.
 
-For the Remote - SSH page, compute nodes must accept SSH from users' machines, typically through a jump host, and only while the user has a job there (`pam_slurm_adopt`). The link uses the node's short hostname; users' SSH config, documented on the FI wiki, matches those names and routes the connection through the gateway or directly. The FIDO and wiki links in `share/index.html` are specific to FI.
+For the Remote - SSH page, compute nodes must accept SSH from users' machines, typically through a jump host, and only while the user has a job there (`pam_slurm_adopt`). The link uses the node's short hostname; users' SSH config, documented on the FI wiki, matches those names and routes the connection through the gateway or directly. The hub's proxy must pass the browser's address in `X-Real-Ip` or `X-Forwarded-For`, as configurable-http-proxy does by default. The FIDO and wiki links in `share/index.html` are specific to FI.
 
 For Remote Tunnel mode, the `code` VS Code Standalone CLI must be downloaded and made available to `bin/vscode-cli-launch`, in the location `bin/code` by default. For example: `curl -L 'https://code.visualstudio.com/sha/download?build=stable&os=cli-alpine-x64' | tar -xz`. See the VS Code [download](https://code.visualstudio.com/download) page for other options.
 

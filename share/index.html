@@ -125,30 +125,187 @@
             color: #9a9a9a;
             font-size: 0.9rem;
         }
+        [hidden] {
+            display: none !important;
+        }
+        h1 code {
+            font-size: 0.95em;
+        }
+        .copy {
+            margin-left: 0.4rem;
+            padding: 0.15rem;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: #9a9a9a;
+            line-height: 0;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+        .copy:hover {
+            background-color: #2a2a2a;
+            color: #e6e6e6;
+        }
+        .copy svg {
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+        .copy.copied {
+            color: #3fb950;
+        }
+        .copy.copied .icon-copy,
+        .copy:not(.copied) .icon-done {
+            display: none;
+        }
+        .setup {
+            margin: 0 0 1.75rem;
+            padding: 0.9rem 1.1rem;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background-color: #181818;
+        }
+        .setup-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem 1.5rem;
+        }
+        .setup-panel > :first-child {
+            flex: 1 1 16rem;
+        }
+        .setup p {
+            margin: 0;
+        }
+        .setup-title {
+            color: #e6e6e6;
+            font-weight: 600;
+        }
+        .setup-warning {
+            margin-top: 0.4rem;
+            color: #e3b341;
+        }
+        .setup-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .setup .button {
+            margin-top: 0;
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+        }
+        button.button {
+            background: none;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .linklike {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: #9a9a9a;
+            font: inherit;
+            font-size: 0.9rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        /* One step needs no number. */
+        .steps.single > li {
+            padding-left: 0;
+        }
+        .steps.single .step-title::before {
+            display: none;
+        }
+        .help {
+            margin: 0 0 1.25rem;
+        }
+        .help summary {
+            color: #579aca;
+            cursor: pointer;
+        }
+        .help ul {
+            margin: 0.5rem 0 0;
+            padding-left: 1.25rem;
+        }
+        .help li {
+            margin: 0 0 0.4rem;
+        }
+        .switch {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #2a2a2a;
+        }
     </style>
 </head>
 <body>
 <main>
     <header>
-        <h1>Job running on {{ node }}</h1>
+        <h1>Job running on <code id="node">{{ node }}</code><button class="copy" id="copy-node" type="button" title="Copy hostname" aria-label="Copy hostname">
+            <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <svg class="icon-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button></h1>
         <a href="/hub/home">Back to Hub</a>
     </header>
     <p class="subtitle">Slurm job {{ job_id }}{% if job_end %}, running until {{ job_end }}{% end %}.</p>
 
     <h2>Connect with VS Code</h2>
-    <ol class="steps">
+
+    <div class="setup">
+        <div class="setup-panel" id="setup-start"{% if recheck_failed %} hidden{% end %}>
+            <div>
+                <p class="setup-title">First time connecting from this laptop?</p>
+                <p class="note">Do the one-time setup first.</p>
+            </div>
+            {% if internal %}
+            <a class="button secondary" href="https://wiki.flatironinstitute.org/SCC/Software/VSCodeSetupInternal" target="_blank">Open setup guide (internal network) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
+            {% else %}
+            <button class="button secondary" type="button" data-show="setup-ask">Open setup guide</button>
+            {% end %}
+        </div>
+        {% if not internal %}
+        <div class="setup-panel" id="setup-ask" hidden>
+            <p class="setup-title">Is this a Simons Foundation-issued MacBook?</p>
+            <div class="setup-actions">
+                <button class="button secondary" type="button" data-show="setup-external">No</button>
+                <button class="button secondary" type="button" data-show="setup-mac">Yes</button>
+            </div>
+        </div>
+        <div class="setup-panel" id="setup-external" hidden>
+            <p class="setup-title">Follow the Wiki instructions for external laptop setup</p>
+            <div class="setup-actions">
+                <button class="linklike" type="button" data-show="setup-ask">Back</button>
+                <a class="button secondary" href="https://wiki.flatironinstitute.org/SCC/Software/VSCodeSetupExternal" target="_blank">Open setup guide (external network) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
+            </div>
+        </div>
+        <div class="setup-panel" id="setup-mac"{% if not recheck_failed %} hidden{% end %}>
+            <div>
+                <p class="setup-title">Connect to the Flatiron internal network first</p>
+                <p class="note">Use the FI VPN, or the FI wifi if you're at Flatiron. The SimonsGuest wifi is not the internal network.</p>
+                {% if recheck_failed %}
+                <p class="note setup-warning">This laptop still appears to be outside the Flatiron network. Check your VPN or wifi, then try again.</p>
+                {% end %}
+            </div>
+            <div class="setup-actions">
+                <button class="linklike" type="button" data-show="setup-ask">Back</button>
+                <a class="button secondary" href="?network=check">I'm connected <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></a>
+            </div>
+        </div>
+        {% end %}
+    </div>
+
+    <ol class="steps{% if internal %} single{% end %}">
+        {% if not internal %}
         <li>
-            <p class="step-title">Set up SSH <span class="note">(first time only)</span></p>
-            <p class="step-text">Follow the setup steps on the <a href="https://wiki.flatironinstitute.org/SCC/Software/VSCode#Remote_Connection" target="_blank">FI Wiki VS Code page</a> to set up the <code>~/.ssh/config</code> file on your laptop.</p>
-        </li>
-        <li>
-            <p class="step-title">Activate your SSH key <span class="note">(not needed on the FI VPN)</span></p>
-            <p class="step-text">Register or activate your public key on FIDO.</p>
-            <a class="button secondary" href="https://fido.flatironinstitute.org/sshkey" target="_blank" title="Register or activate your SSH key on FIDO">
+            <p class="step-title">Activate your SSH key</p>
+            <p class="step-text">Activate your key on FIDO for 24 hours or until your IP address changes.</p>
+            <a class="button secondary" href="https://fido.flatironinstitute.org/sshkey" target="_blank">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                 Activate SSH key
             </a>
         </li>
+        {% end %}
         <li>
             <p class="step-title">Open VS Code</p>
             <p class="step-text">Start a Remote-SSH connection to the node with a <code>vscode://</code> link.</p>
@@ -156,7 +313,51 @@
         </li>
     </ol>
 
+    <details class="help">
+        <summary>Didn't connect?</summary>
+        <ul>
+            {% if internal %}
+            <li><b>VS Code can't find {{ node }}:</b> check that you're on the Flatiron internal network (FI VPN or the FI wifi). The SimonsGuest wifi is not the internal network.</li>
+            {% else %}
+            <li><b>VS Code asks for a password or verification code:</b> your key isn't active. Click <b>Activate SSH key</b> again. Activation ends after 24 hours, or when you change networks (new wifi, phone hotspot, VPN).</li>
+            {% end %}
+            <li><b>"Could not resolve hostname" or "Permission denied":</b> this laptop may not be set up yet. Follow the setup guide above.</li>
+            <li><b>Still stuck?</b> See <a href="https://wiki.flatironinstitute.org/SCC/Software/VSCode#Troubleshooting" target="_blank">Troubleshooting</a> on the wiki.</li>
+        </ul>
+    </details>
+
     <p class="note">Or, in VS Code, run <b>Remote-SSH: Connect to Host…</b> and enter <code>{{ node }}</code>. Other SSH clients can connect to this host, too.</p>
+
+    <p class="note switch">
+        {% if internal == detected_internal %}
+        {% if internal %}
+        You're connecting from the Flatiron internal network (FI VPN or FI wifi). <a href="?network=external">Show the steps for external networks</a>.
+        {% else %}
+        You're connecting from outside the Flatiron network. <a href="?network=internal">Show the steps for the internal network</a>.
+        {% end %}
+        {% else %}
+        You're connecting from {% if detected_internal %}the Flatiron internal network{% else %}outside the Flatiron network{% end %}, but this page shows the steps for {% if internal %}the internal network{% else %}external networks{% end %}. <a href="?">Show the steps for the {% if internal %}external{% else %}internal{% end %} network.</a>.
+        {% end %}
+    </p>
 </main>
+<script>
+(function () {
+    var panels = document.querySelectorAll(".setup-panel");
+    function show(id) {
+        panels.forEach(function (panel) { panel.hidden = panel.id !== id; });
+    }
+    document.querySelectorAll("[data-show]").forEach(function (button) {
+        button.addEventListener("click", function () { show(button.dataset.show); });
+    });
+
+    var copy = document.getElementById("copy-node");
+    copy.addEventListener("click", function () {
+        navigator.clipboard.writeText(document.getElementById("node").textContent).then(function () {
+            copy.classList.add("copied");
+            setTimeout(function () { copy.classList.remove("copied"); }, 1500);
+        });
+    });
+})();
+</script>
 </body>
 </html>
