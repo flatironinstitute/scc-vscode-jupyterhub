@@ -1,6 +1,6 @@
 # VS Code is connected to your JupyterHub job
 
-This window is connected to the compute node in your JupyterHub job.
+This window is connected to the compute node of your JupyterHub job.
 
 To open a workspace, use
 1. **File > Open Folder**, or

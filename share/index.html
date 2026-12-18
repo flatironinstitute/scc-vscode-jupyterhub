@@ -259,7 +259,7 @@
                 <p class="note">Do the one-time setup first.</p>
             </div>
             {% if internal %}
-            <a class="button secondary" href="https://wiki.flatironinstitute.org/SCC/Software/VSCodeSetupInternal" target="_blank">Open setup guide (internal network) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
+            <a class="button secondary" href="https://wiki.flatironinstitute.org/SCC/Software/VSCodeRemoteConnectionSetupInternal" target="_blank">Open setup guide (internal network) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
             {% else %}
             <button class="button secondary" type="button" data-show="setup-ask">Open setup guide</button>
             {% end %}
@@ -276,7 +276,7 @@
             <p class="setup-title">Follow the Wiki instructions for external laptop setup</p>
             <div class="setup-actions">
                 <button class="linklike" type="button" data-show="setup-ask">Back</button>
-                <a class="button secondary" href="https://wiki.flatironinstitute.org/SCC/Software/VSCodeSetupExternal" target="_blank">Open setup guide (external network) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
+                <a class="button secondary" href="https://wiki.flatironinstitute.org/SCC/Software/VSCodeRemoteConnectionSetupExternal" target="_blank">Open setup guide (external network) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
             </div>
         </div>
         <div class="setup-panel" id="setup-mac"{% if not recheck_failed %} hidden{% end %}>
